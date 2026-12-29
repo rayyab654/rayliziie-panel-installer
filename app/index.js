@@ -91,7 +91,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/health')) {
     let asetKantor = 0; try { asetKantor = fs.statSync(path.join(__dirname, 'aset', 'kantor.html')).size; } catch {}
-    return json(res, 200, { ok: true, service: 'rayliziie-server', version: '9.4.3', startedAt, queue: queue.length, vcRooms: vc.size, agents: agentsAkun.size, domains: Object.keys(dataDomain).length, sync: hitungSync(), asetKantor, media: (()=>{try{return fs.readdirSync(path.join(__dirname,'media')).filter(f=>!f.endsWith('.json')).length;}catch{return 0;}})() });
+    return json(res, 200, { ok: true, service: 'rayliziie-server', version: '9.5.0', startedAt, queue: queue.length, vcRooms: vc.size, agents: agentsAkun.size, domains: Object.keys(dataDomain).length, sync: hitungSync(), asetKantor, media: (()=>{try{return fs.readdirSync(path.join(__dirname,'media')).filter(f=>!f.endsWith('.json')).length;}catch{return 0;}})() });
   }
 
   // v4.6.87 info sistem SERVER OptikLink sendiri (bukan HP):
@@ -127,7 +127,7 @@ const server = http.createServer(async (req, res) => {
     const media = ukuranFolder('media');
     const aset = ukuranFolder('aset');
     return json(res, 200, {
-      ok: true, service: 'rayliziie-server', version: '9.4.3',
+      ok: true, service: 'rayliziie-server', version: '9.5.0',
       sumber: 'server-optiklink',
       waktuServer: new Date().toISOString(),
       uptimeDetik: Math.round(process.uptime()),
