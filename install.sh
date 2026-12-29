@@ -65,6 +65,16 @@ pasang() {
   cp -r "$sumber/app/aset" "$APP_DIR/"
   chown -R rayliziie:rayliziie "$APP_DIR"
 
+  # Node bisa berupa symlink ke home pengguna (mis. nvm di boxd) yang tidak
+  # bisa diakses user service. Bila begitu, salin binary-nya ke folder panel.
+  local node_bin; node_bin="$(command -v node)"
+  if ! sudo -u rayliziie "$node_bin" --version >/dev/null 2>&1; then
+    echo "Node di $node_bin tidak bisa diakses user service, menyalin binary ke $APP_DIR/bin/node ..."
+    install -d -o rayliziie -g rayliziie "$APP_DIR/bin"
+    install -m 755 -o rayliziie -g rayliziie "$(readlink -f "$node_bin")" "$APP_DIR/bin/node"
+    node_bin="$APP_DIR/bin/node"
+  fi
+
   cat > "/etc/systemd/system/${SERVICE}.service" <<EOF
 [Unit]
 Description=Rayliziie Panel
@@ -74,7 +84,7 @@ Type=simple
 User=rayliziie
 WorkingDirectory=$APP_DIR
 Environment=PORT=$PORT
-ExecStart=$(command -v node) index.js
+ExecStart=$node_bin index.js
 Restart=always
 RestartSec=2
 [Install]
