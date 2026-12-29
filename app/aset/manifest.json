@@ -1,6 +1,6 @@
 {
   "app": "Rayliziie",
-  "version": "9.4.3",
+  "version": "9.5.0",
   "aset": {
     "kantor.html": {
       "byte": 1271180,
@@ -19,8 +19,8 @@
       "sha256": "ff7ef6522e267f237f17a3650ece6fe4675241dbe47d55597a72159e6932818a"
     },
     "panel.html": {
-      "byte": 41714,
-      "sha256": "ca9c5e61bbc21eaad3085dde7abb61f674e3cec06585d55749510a50d2ee6cf7"
+      "byte": 44020,
+      "sha256": "2a55395d02e7551cc38a31658012f4441d40eacd573adf9bcd99ac86a31b4285"
     }
   }
 }
