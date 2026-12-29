@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rayliziie Panel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;background:#1b2735;color:#e6edf3}
+#bg{position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center}
+#bgOverlay{position:fixed;inset:0;z-index:-1;background:rgba(10,16,24,.55)}
+a{color:#7dd3fc}button{cursor:pointer;border:0;border-radius:8px;padding:9px 15px;font-weight:600}
+.btn{background:#1f6feb;color:#fff}.btn2{background:#2b3a4d;color:#e6edf3;border:1px solid #3a4c63}
+.btnG{background:#238636;color:#fff}.btnR{background:#da3633;color:#fff}.btnY{background:#5a6b7d;color:#fff}
+input,select,textarea{background:#243447;border:1px solid #3a4c63;color:#e6edf3;border-radius:8px;padding:10px 12px;width:100%}
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9;padding:14px}
+.card{background:rgba(36,52,71,.94);border:1px solid #3a4c63;border-radius:12px;padding:20px}
+#app{display:none;min-height:100vh}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:13px 20px;background:rgba(16,25,37,.96);border-bottom:1px solid #2b3a4d}
+header h1{font-size:19px;margin:0;flex:1}
+header .ic{background:none;color:#c9d1d9;font-size:18px;padding:7px 9px}
+main{padding:22px;max-width:1180px;margin:0 auto;padding-bottom:110px}
+h2{margin:0 0 4px}.muted{color:#9fb0c3;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:16px}
+.srv{background:rgba(43,58,77,.96);border:1px solid #3a4c63;border-radius:12px;padding:18px;cursor:pointer}
+.srv:hover{border-color:#1f6feb}.srv h3{margin:0 0 6px;font-size:17px}
+.stat{background:rgba(43,58,77,.96);border:1px solid #3a4c63;border-radius:12px;padding:16px}
+.stat .lbl{color:#9fb0c3;font-size:13px}.stat .val{font-size:21px;font-weight:700;margin-top:4px}
+.sisa{border-left:6px solid #3fb950}.sisa .big{font-size:27px;font-weight:800}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.on{background:#3fb950}.off{background:#f85149}
+.bar{height:9px;background:#1b2735;border-radius:99px;overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%}
+.hijau{background:#3fb950}.kuning{background:#d29922}.merah{background:#f85149}.biru{background:#1f6feb}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.tabs{display:flex;gap:7px;margin:18px 0;flex-wrap:wrap;overflow-x:auto}
+.tab{background:#243447;color:#c9d1d9;border:1px solid #3a4c63;padding:10px 17px;border-radius:9px;white-space:nowrap}
+.tab.on{background:#1f6feb;color:#fff}
+pre{background:#0b1119;border:1px solid #2b3a4d;border-radius:12px;padding:16px;height:380px;overflow:auto;font-size:12.5px;line-height:1.55;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse}td,th{padding:11px 8px;border-bottom:1px solid #2b3a4d;text-align:left;font-size:14px}
+label{font-size:13px;color:#9fb0c3;display:block;margin:14px 0 6px}
+#toast{position:fixed;right:18px;bottom:92px;background:#243447;border:1px solid #3a4c63;padding:12px 16px;border-radius:10px;display:none;z-index:20;max-width:90vw}
+#powerBar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:none;gap:10px;padding:12px 16px;background:rgba(16,25,37,.97);border-top:1px solid #2b3a4d}
+#powerBar button{flex:1;padding:14px;font-size:15px}
+.menu{position:relative}.menuBox{position:absolute;right:0;top:38px;background:#fff;border:1px solid #d7dee8;border-radius:12px;padding:8px 4px;z-index:15;min-width:190px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.menuBox button{display:block;width:100%;text-align:left;background:none;color:#334155;padding:10px 14px;font-size:15px}
+.menuBox button:hover{background:#eef2f7}
+canvas.chart{width:100%;height:150px;display:block}
+.crumb{color:#9fb0c3;margin:14px 0}.crumb b{color:#e6edf3}
+#bulkBar{position:sticky;top:64px;z-index:8;display:none;gap:8px;flex-wrap:wrap;align-items:center;background:#243447;border:1px solid #1f6feb;border-radius:12px;padding:12px;margin:12px 0}
+#bulkBar b{flex:1;min-width:130px}#bulkBar button{padding:10px 13px}
+@media(max-width:640px){main{padding:14px;padding-bottom:110px}.stat .val{font-size:18px}}
+</style></head><body>
+<div id="bg"></div><div id="bgOverlay"></div>
+<div id="login"><div class="card" style="width:min(420px,94vw)">
+<h2>Rayliziie Panel</h2>
+<div id="setupBox" style="display:none">
+<p class="muted"><b>Setup pertama kali.</b> Buat akun admin Owner sekarang.
+Form ini hanya muncul sekali; sesudah akun admin dibuat, form ini hilang.</p>
+<label>Username admin</label><input id="sUser" placeholder="mis. owner" autocomplete="username">
+<label>Kata sandi admin</label><input id="sPw" type="password" placeholder="minimal 6 karakter" autocomplete="new-password">
+<label>Ulangi kata sandi</label><input id="sPw2" type="password" autocomplete="new-password">
+<p><button class="btnG" style="width:100%" onclick="setupAdmin()">Buat Akun Admin</button></p>
+<hr style="border-color:#3a4c63"></div>
+<div id="adminBox">
+<p class="muted">Masuk sebagai admin (Owner).</p>
+<label>Username admin</label><input id="aUser" autocomplete="username">
+<label>Kata sandi admin</label><input id="aPw" type="password" autocomplete="current-password">
+<p><button class="btn" style="width:100%" onclick="masukAdmin()">Masuk sebagai Admin</button></p>
+<details><summary class="muted" style="cursor:pointer">Login cadangan pakai kunci acak lama</summary>
+<label>Kunci admin cadangan</label><input id="key" type="password" placeholder="rlz-...">
+<p><button class="btn2" style="width:100%" onclick="masuk()">Masuk pakai Kunci Cadangan</button></p></details>
+<hr style="border-color:#3a4c63"></div>
+<p class="muted">Pemilik panel? Masuk dengan akun panelmu:</p>
+<label>Username</label><input id="uName" autocomplete="username">
+<label>Kata sandi</label><input id="uPw" type="password" autocomplete="current-password">
+<p><button class="btnG" style="width:100%" onclick="masukUser()">Masuk sebagai Pemilik Panel</button></p>
+<p class="muted" id="loginErr"></p></div></div>
+
+<div id="app">
+<header><h1>Rayliziie Panel</h1>
+<button class="ic" title="Dashboard" onclick="tampil('dash')">▦</button>
+<button class="ic" id="navBuat" title="Buat Panel Baru" onclick="tampil('buat')">＋</button>
+<button class="ic" title="Kantor 3D" onclick="location.href='/aset/kantor.html'">🏢</button>
+<button class="ic" title="Akun" onclick="tampil('akun')">👤</button>
+<button class="ic" title="Keluar" onclick="keluar()">⎋</button></header>
+<main>
+<section id="dash"><h2>Server / Panel</h2>
+<p class="muted" id="hostInfo"></p>
+<div id="ringkasan"></div>
+<div class="grid" id="daftar"></div></section>
+
+<section id="buat" style="display:none"><h2>Buat Panel Baru</h2>
+<p class="muted">Panel lain di mesin boxd yang sama, untuk orang lain. RAM, CPU, disk, dan port bisa di-custom.</p>
+<div id="sisaBuat"></div>
+<div class="card" style="max-width:640px;margin-top:14px">
+<label>Nama panel</label><input id="fNama" placeholder="mis. bot-wa / website / game">
+<label>Nama pemilik</label><input id="fPemilik" placeholder="nama orangnya">
+<label>Username login pemilik</label><input id="fUser" placeholder="mis. budi">
+<label>Kata sandi login pemilik</label><input id="fPw" type="text" placeholder="minimal 6 karakter, kasih tahu ke pemiliknya">
+<label>RAM: <b id="ramLbl"></b></label>
+<input id="fRam" type="range" min="128" max="32768" step="128" value="1024" oninput="cekBuat()">
+<div class="row"><input id="fRamN" type="number" value="1024" min="128" max="32768" oninput="fRam.value=this.value;cekBuat()"><span class="muted">MB (128 MB – 32 GB)</span></div>
+<label>CPU (vCPU)</label><input id="fCpu" type="number" step="0.1" min="0.1" max="8" value="1" oninput="cekBuat()">
+<label>Disk (MB)</label><input id="fDisk" type="number" min="256" max="102400" value="5120" oninput="cekBuat()">
+<label>Port</label><input id="fPort" type="number" min="1024" max="65535" value="4001">
+<label>Startup command</label><input id="fStart" value="node index.js">
+<p class="muted" id="warnBuat"></p>
+<p><button class="btnG" id="btnBuat" onclick="buatPanel()">Buat Panel</button></p></div></section>
+
+<section id="detail" style="display:none">
+<button class="btn2" onclick="tampil('dash')">← Semua Panel</button>
+<h2 id="dNama" style="margin-top:14px"></h2><p class="muted" id="dInfo"></p>
+<div id="sisaCards"></div>
+<div id="statCards"></div>
+<div class="tabs" id="tabs"></div><div id="tabBody"></div></section>
+
+<section id="akun" style="display:none">
+<button class="btn2" onclick="tampil('dash')">← Dashboard</button>
+<h2 style="margin-top:14px">Akun</h2>
+<div class="tabs" id="akunTabs"></div><div id="akunBody"></div></section>
+</main>
+<div id="powerBar">
+<button class="btnG" onclick="aksi('start')">▶ Start</button>
+<button class="btnY" onclick="aksi('restart')">↻ Restart</button>
+<button class="btnR" onclick="aksi('stop')">■ Stop</button></div>
+</div><div id="toast"></div>
+<script>
+let KEY=sessionStorage.getItem('rlzKey')||'', TOKEN=sessionStorage.getItem('rlzToken')||'',
+ PERAN=sessionStorage.getItem('rlzPeran')||'', panels=[], host=null, ringkasan=null,
+ cur=null, tab='console', akunTab='account', pollTimer=null,
+ hist={cpu:[],ram:[],net:[]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtMB=m=>{m=+m||0;return m>=1024?((m/1024).toFixed(m%1024?1:0).replace('.',',')+' GiB'):Math.round(m)+' MiB'};
+const fmtB=b=>{b=+b||0;if(b>=1073741824)return (b/1073741824).toFixed(2).replace('.',',')+' GiB';
+ if(b>=1048576)return (b/1048576).toFixed(1).replace('.',',')+' MiB';
+ if(b>=1024)return (b/1024).toFixed(1).replace('.',',')+' KiB';return Math.round(b)+' Bytes'};
+const fmtUp=s=>{s=+s||0;const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),
+ m=Math.floor(s%3600/60),x=s%60;return (d?d+'d ':'')+h+'h '+m+'m '+x+'s'};
+const warna=p=>p>=90?'merah':p>=70?'kuning':'hijau';
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';
+ setTimeout(()=>e.style.display='none',4000)}
+async function api(path,opt={}){const r=await fetch(path,{...opt,headers:
+ {'x-admin-key':KEY,'x-panel-token':TOKEN,'content-type':'application/json',...(opt.headers||{})}});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d}
+async function loginReq(body){const r=await fetch('/api/panels/login',{method:'POST',
+ headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json();if(!r.ok)throw new Error(d.error);return d}
+async function masuk(){KEY=$('key').value.trim();TOKEN='';
+ try{await muat();PERAN='admin';sessionStorage.setItem('rlzKey',KEY);
+  sessionStorage.setItem('rlzPeran','admin');sessionStorage.removeItem('rlzToken');
+  masukApp()}catch(e){$('loginErr').textContent=e.message}}
+async function masukApp(){$('login').style.display='none';$('app').style.display='block';
+ $('navBuat').style.display=PERAN==='admin'?'':'none';muatTheme()}
+async function setupAdmin(){if($('sPw').value!==$('sPw2').value)
+  return $('loginErr').textContent='Kata sandi tidak sama, ulangi.';
+ try{const r=await fetch('/api/panels/setup',{method:'POST',
+  headers:{'content-type':'application/json'},
+  body:JSON.stringify({username:$('sUser').value,password:$('sPw').value})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error);
+  TOKEN=d.token;KEY='';PERAN='admin';sessionStorage.setItem('rlzToken',TOKEN);
+  sessionStorage.setItem('rlzPeran','admin');sessionStorage.removeItem('rlzKey');
+  await muat();masukApp();toast('Akun admin dibuat, selamat datang Owner');
+ }catch(e){$('loginErr').textContent=e.message}}
+async function masukAdmin(){try{const d=await loginReq(
+  {username:$('aUser').value,password:$('aPw').value});
+  if(d.peran!=='admin')throw new Error('Itu akun pemilik panel, pakai tombol pemilik panel.');
+  TOKEN=d.token;KEY='';PERAN='admin';sessionStorage.setItem('rlzToken',TOKEN);
+  sessionStorage.setItem('rlzPeran','admin');sessionStorage.removeItem('rlzKey');
+  await muat();masukApp()}catch(e){$('loginErr').textContent=e.message}}
+async function masukUser(){try{const d=await loginReq(
+  {username:$('uName').value,password:$('uPw').value});
+  TOKEN=d.token;KEY='';PERAN=d.peran;sessionStorage.setItem('rlzToken',TOKEN);
+  sessionStorage.setItem('rlzPeran',PERAN);sessionStorage.removeItem('rlzKey');
+  await muat();masukApp()}catch(e){$('loginErr').textContent=e.message}}
+async function cekSetup(){try{const d=await (await fetch('/api/panels/setup')).json();
+  $('setupBox').style.display=d.perluSetup?'block':'none';
+  $('adminBox').style.display=d.perluSetup?'none':'block'}catch(e){}}
+function keluar(){sessionStorage.clear();location.reload()}
+function sisaBar(lbl,sisaMB,batasMB,persen){return `<div class="stat sisa">
+ <div class="lbl">SISA ${lbl}</div><div class="big">${fmtMB(sisaMB)}</div>
+ <div class="muted">dari ${fmtMB(batasMB)} · terpakai ${String(persen).replace('.',',')}%</div>
+ <div class="bar"><i class="${warna(persen)}" style="width:${Math.min(100,persen)}%"></i></div></div>`}
+async function muat(){const d=await api('/api/panels');panels=d.panels;host=d.host;
+ ringkasan=d.ringkasan;
+ $('hostInfo').textContent=`Mesin boxd: ${host.cpu} vCPU · RAM ${fmtMB(host.ramMB)} · Disk ${fmtMB(host.diskMB)} · server v${d.version}`;
+ gambarRingkasan();
+ $('daftar').innerHTML=panels.map(p=>{const u=p.usage||{};
+  return `<div class="srv" onclick="buka('${p.id}')">
+  <h3><span class="dot ${p.status==='running'?'on':'off'}"></span>${esc(p.nama)}</h3>
+  <div class="muted">${p.status==='running'?'Berjalan':'Berhenti'} · ${esc(u.alamat||('port '+p.port))}${p.utama?' · panel utama':''}${p.pemilik?' · '+esc(p.pemilik):''}</div>
+  <label>Sisa RAM <b>${fmtMB(u.ramSisaMB)}</b> dari ${fmtMB(u.ramBatasMB)} (terpakai ${String(u.ramPersen??0).replace('.',',')}%)</label>
+  <div class="bar"><i class="${warna(u.ramPersen||0)}" style="width:${u.ramPersen||0}%"></i></div>
+  <label>Sisa Disk <b>${fmtMB(u.diskSisaMB)}</b> dari ${fmtMB(u.diskBatasMB)} (terpakai ${String(u.diskPersen??0).replace('.',',')}%)</label>
+  <div class="bar"><i class="${warna(u.diskPersen||0)}" style="width:${u.diskPersen||0}%"></i></div>
+  <label>Sisa CPU <b>${String(u.cpuSisaPersen??100).replace('.',',')}%</b> · CPU Load ${String(u.cpuPersen??0).replace('.',',')}% / ${p.cpu} vCPU</label>
+  <div class="bar"><i class="${warna(u.cpuPersen||0)}" style="width:${u.cpuPersen||0}%"></i></div>
+ </div>`}).join('')}
+function gambarRingkasan(){const r=ringkasan;
+ if(!r||PERAN!=='admin'){$('ringkasan').innerHTML='';return}
+ const a=r.alokasi,s=r.sisaAlokasi;
+ $('ringkasan').innerHTML=`<div class="grid2">
+  <div class="stat"><div class="lbl">Total Server Terbuat</div>
+   <div class="val">${r.totalServer} server</div>
+   <div class="muted">${r.totalPanelBuatan} panel buatan + 1 utama · ${r.jalan} jalan · ${r.berhenti} berhenti</div></div>
+  ${sisaBar('RAM BELUM DIALOKASIKAN',s.ramMB,host.ramMB,host.ramMB?a.ramMB/host.ramMB*100:0)}
+  ${sisaBar('DISK BELUM DIALOKASIKAN',s.diskMB,host.diskMB,host.diskMB?a.diskMB/host.diskMB*100:0)}
+  <div class="stat sisa"><div class="lbl">SISA CPU BELUM DIALOKASIKAN</div>
+   <div class="big">${String(s.cpu).replace('.',',')} vCPU</div>
+   <div class="muted">dari ${host.cpu} vCPU · teralokasi ${String(a.cpu).replace('.',',')} vCPU</div>
+   <div class="bar"><i class="${warna(a.cpu/host.cpu*100)}" style="width:${a.cpu/host.cpu*100}%"></i></div></div>
+  <div class="stat"><div class="lbl">Sudah Dialokasikan ke Panel</div>
+   <div class="val">RAM ${fmtMB(a.ramMB)}</div>
+   <div class="muted">CPU ${String(a.cpu).replace('.',',')} vCPU · Disk ${fmtMB(a.diskMB)}</div></div>
+ </div>`}
+function tampil(id){for(const s of['dash','buat','detail','akun'])
+  $(s).style.display=s===id?'block':'none';
+ $('powerBar').style.display=id==='detail'?'flex':'none';
+ if(id!=='detail'&&pollTimer){clearInterval(pollTimer);pollTimer=null}
+ if(id==='dash')muat().catch(e=>toast(e.message));
+ if(id==='buat'){gambarSisaBuat();cekBuat()}
+ if(id==='akun')gambarAkun()}
+function gambarSisaBuat(){const r=ringkasan;if(!r)return;
+ const s=r.sisaAlokasi;
+ $('sisaBuat').innerHTML=`<div class="grid2">
+  ${sisaBar('RAM BISA DIALOKASIKAN',s.ramMB,host.ramMB,host.ramMB?r.alokasi.ramMB/host.ramMB*100:0)}
+  ${sisaBar('DISK BISA DIALOKASIKAN',s.diskMB,host.diskMB,host.diskMB?r.alokasi.diskMB/host.diskMB*100:0)}
+  <div class="stat sisa"><div class="lbl">SISA CPU BISA DIALOKASIKAN</div>
+   <div class="big">${String(s.cpu).replace('.',',')} vCPU</div>
+   <div class="muted">dari ${host.cpu} vCPU</div></div></div>`}
+function cekBuat(){const ram=+$('fRamN').value||0;$('fRam').value=ram;
+ $('ramLbl').textContent=fmtMB(ram);
+ const r=ringkasan;let w='';
+ if(r){const s=r.sisaAlokasi;
+  if(ram>s.ramMB)w=`RAM melebihi sisa: sisa ${fmtMB(s.ramMB)}. `;
+  if(+$('fCpu').value>s.cpu)w+=`CPU melebihi sisa: sisa ${String(s.cpu).replace('.',',')} vCPU. `;
+  if(+$('fDisk').value>s.diskMB)w+=`Disk melebihi sisa: sisa ${fmtMB(s.diskMB)}.`}
+ $('warnBuat').textContent=w;$('warnBuat').style.color=w?'#f85149':'';
+ $('btnBuat').disabled=!!w;$('btnBuat').style.opacity=w?.5:1}
+async function buatPanel(){try{const d=await api('/api/panels',{method:'POST',
+ body:JSON.stringify({nama:$('fNama').value,pemilik:$('fPemilik').value,
+ username:$('fUser').value,password:$('fPw').value,ramMB:+$('fRamN').value,
+ cpu:+$('fCpu').value,diskMB:+$('fDisk').value,port:+$('fPort').value,
+ startup:$('fStart').value})});
+ toast('Panel '+d.panel.nama+' dibuat');await muat();buka(d.panel.id)}
+ catch(e){toast(e.message)}}
+function buka(id){cur=panels.find(p=>p.id===id);tab='console';
+ hist={cpu:[],ram:[],net:[]};tampil('detail');gambarDetail();mulaiPoll()}
+function mulaiPoll(){if(pollTimer)clearInterval(pollTimer);
+ pollTimer=setInterval(async()=>{if(!cur||$('detail').style.display==='none')return;
+  try{const d=await api(`/api/panels/${cur.id}/status`);
+   cur=d.panel;dorongHist(d.usage);gambarStats(d.usage);
+   if(tab==='console')muatLog(false)}catch(e){}},3000)}
+function dorongHist(u){hist.cpu.push(u.cpuPersen||0);
+ hist.ram.push(u.ramTerpakaiMB||0);
+ hist.net.push(Math.max(u.netRxRate||0,u.netTxRate||0));
+ for(const k in hist)if(hist[k].length>60)hist[k].shift()}
+function gambarDetail(){$('dNama').innerHTML=
+ `<span class="dot ${cur.status==='running'?'on':'off'}"></span>${esc(cur.nama)}`;
+ $('dInfo').textContent=`${cur.pemilik?'Pemilik: '+cur.pemilik+' · ':''}${cur.status==='running'?'Berjalan':'Berhenti'} · startup: ${cur.startup}`;
+ dorongHist(cur.usage||{});gambarStats(cur.usage||{});
+ const tabs=[['console','Console'],['files','Files'],['databases','Databases'],
+  ['schedules','Schedules'],['network','Network'],['startup','Startup'],
+  ['settings','Settings']];
+ $('tabs').innerHTML=tabs.map(([k,n])=>
+  `<button class="tab ${tab===k?'on':''}" onclick="tab='${k}';gambarDetail()">${n}</button>`).join('');
+ ({console:tabConsole,files:tabFiles,databases:()=>tabExtras('databases'),
+   schedules:()=>tabExtras('schedules'),network:tabNetwork,
+   startup:tabStartup,settings:tabSettings}[tab])()}
+function gambarStats(u){if(!u||!Object.keys(u).length)return;
+ $('sisaCards').innerHTML=`<div class="grid2">
+  ${sisaBar('RAM',u.ramSisaMB,u.ramBatasMB,u.ramPersen)}
+  ${sisaBar('DISK',u.diskSisaMB,u.diskBatasMB,u.diskPersen)}
+  <div class="stat sisa"><div class="lbl">SISA CPU</div>
+   <div class="big">${String(u.cpuSisaPersen??100).replace('.',',')}%</div>
+   <div class="muted">CPU Load ${String(u.cpuPersen??0).replace('.',',')}% dari batas ${u.cpuBatas} vCPU</div>
+   <div class="bar"><i class="${warna(u.cpuPersen||0)}" style="width:${u.cpuPersen||0}%"></i></div></div>
+ </div>`;
+ $('statCards').innerHTML=`<div class="grid2">
+  <div class="stat"><div class="lbl">Address</div><div class="val" style="font-size:16px">${esc(u.alamat||'')}</div></div>
+  <div class="stat"><div class="lbl">Uptime</div><div class="val">${fmtUp(u.uptimeDetik)}</div></div>
+  <div class="stat"><div class="lbl">CPU Load</div>
+   <div class="val">${String(u.cpuPersen??0).replace('.',',')}% <span class="muted">/ ${u.cpuBatas} vCPU</span></div></div>
+  <div class="stat"><div class="lbl">Memory</div>
+   <div class="val">${fmtMB(u.ramTerpakaiMB)} <span class="muted">/ ${fmtMB(u.ramBatasMB)}</span></div></div>
+  <div class="stat"><div class="lbl">Disk</div>
+   <div class="val">${fmtMB(u.diskTerpakaiMB)} <span class="muted">/ ${fmtMB(u.diskBatasMB)}</span></div></div>
+  <div class="stat"><div class="lbl">Network (Inbound)</div>
+   <div class="val">${fmtB(u.netRx)}</div><div class="muted">${fmtB(u.netRxRate)}/s</div></div>
+  <div class="stat"><div class="lbl">Network (Outbound)</div>
+   <div class="val">${fmtB(u.netTx)}</div><div class="muted">${fmtB(u.netTxRate)}/s</div></div>
+ </div>
+ <div class="grid2">
+  <div class="stat"><div class="lbl">CPU Load</div><canvas class="chart" id="chCpu"></canvas></div>
+  <div class="stat"><div class="lbl">Memory</div><canvas class="chart" id="chRam"></canvas></div>
+  <div class="stat"><div class="lbl">Network</div><canvas class="chart" id="chNet"></canvas></div>
+ </div>`;
+ gambarChart('chCpu',hist.cpu,100,'%');
+ gambarChart('chRam',hist.ram,u.ramBatasMB,' MiB');
+ gambarChart('chNet',hist.net,Math.max(1024,...hist.net),' B/s')}
+function gambarChart(id,data,maks,satuan){const c=$(id);if(!c)return;
+ const dpr=window.devicePixelRatio||1,w=c.clientWidth||300,h=150;
+ c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+ x.strokeStyle='rgba(159,176,195,.35)';x.fillStyle='#9fb0c3';x.font='11px sans-serif';
+ for(const f of[0,.5,1]){const y=8+(h-24)*(1-f);x.beginPath();
+  x.moveTo(52,y);x.lineTo(w-6,y);x.stroke();
+  x.fillText(Math.round(maks*f)+satuan,2,y+4)}
+ if(data.length<2)return;
+ x.strokeStyle='#22d3ee';x.lineWidth=2;x.beginPath();
+ data.forEach((v,i)=>{const px=52+(w-60)*i/59,
+  py=8+(h-24)*(1-Math.min(1,v/(maks||1)));
+  i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+async function aksi(a){if(cur.utama)return toast('Panel utama tidak bisa di-start/stop dari sini');
+ try{await api(`/api/panels/${cur.id}/${a}`,{method:'POST'});toast(a+' dikirim');
+ setTimeout(async()=>{await muat();cur=panels.find(p=>p.id===cur.id);gambarDetail()},900)}
+ catch(e){toast(e.message)}}
+async function muatLog(scroll=true){try{const d=await api(`/api/panels/${cur.id}/console`);
+ const e=$('log');if(!e)return;e.textContent=d.log||'(log kosong, start panel dulu)';
+ if(scroll)e.scrollTop=1e9}catch(e){}}
+function tabConsole(){if(cur.utama){$('tabBody').innerHTML=
+ '<div class="card">Panel utama rayliziie jalan sebagai layanan systemd di boxd. Grafik dan sisa spek di atas dari mesin asli.</div>';return}
+ $('tabBody').innerHTML='<pre id="log">memuat…</pre>'+
+ '<div class="row"><input id="cmd" placeholder=">> Type a command... (catatan ke log)"><button class="btn2" style="flex:0" onclick="kirimCmd()">Kirim</button></div>';
+ muatLog()}
+function kirimCmd(){toast('Perintah dicatat: '+$('cmd').value+' — jalankan lewat startup command panel');$('cmd').value=''}
+async function tabFiles(){if(cur.utama){$('tabBody').innerHTML=
+ '<div class="card">File panel utama dikelola lewat update server oleh Muse. Buat panel baru untuk upload file sendiri.</div>';return}
+ $('tabBody').innerHTML=`<div class="card">
+ <button class="btn2" style="width:100%;padding:15px" onclick="buatFolder()">Create Directory</button>
+ <div class="row" style="margin-top:12px">
+  <button class="btn" onclick="$('up').click()">Upload</button>
+  <button class="btn" onclick="buatFile()">New File</button></div>
+ <input type="file" id="up" style="display:none" onchange="upload()">
+ <div class="crumb"><label style="display:inline;color:#e6edf3;font-size:14px"><input type="checkbox" id="pilihSemua" style="width:auto" onchange="toggleSemua(this)"> Pilih Semua</label> / home / <b>container</b> /</div>
+ <div id="bulkBar"><b id="bulkJml">0 terpilih</b>
+  <button class="btnR" onclick="bulkDelete()">🗑 Delete</button>
+  <button class="btn" onclick="bulkDownload()">⭳ Download ZIP</button>
+  <button class="btn2" onclick="bulkPindah('bulk-copy')">⧉ Copy</button>
+  <button class="btn2" onclick="bulkPindah('bulk-move')">⤴ Move</button>
+  <button class="btn2" onclick="batalPilih()">Batal</button></div>
+ <p class="muted" id="diskInfo"></p><div id="fileList">memuat…</div></div>`;
+ muatFiles()}
+async function muatFiles(){try{const d=await api(`/api/panels/${cur.id}/files`);
+ $('diskInfo').textContent=`Terpakai ${fmtMB(d.terpakaiMB)} dari ${fmtMB(d.diskMB)} · Sisa disk ${fmtMB(Math.max(0,d.diskMB-d.terpakaiMB))}`;
+ $('fileList').innerHTML=d.files.length?'<table>'+
+  d.files.map((f,i)=>`<tr><td><input type="checkbox" class="fileCheck" value="${esc(f.nama)}" style="width:auto" onchange="cekBulk()"></td>
+   <td>${f.folder?'📁':'📄'} ${esc(f.nama)}</td>
+   <td>${f.folder?'':fmtB(f.ukuran)}</td>
+   <td style="text-align:right"><span class="menu">
+    <button class="btn2" onclick="menuFile(${i})">···</button>
+    <span class="menuBox" id="mf${i}" style="display:none">
+    <button onclick="renameFile('${esc(f.nama)}')">✎&nbsp; Rename</button>
+    <button onclick="moveFile('${esc(f.nama)}')">⤴&nbsp; Move</button>
+    <button onclick="permFile('${esc(f.nama)}','${esc(f.mode||'')}')">⚿&nbsp; Permissions</button>
+    <button onclick="copyFile('${esc(f.nama)}')">⧉&nbsp; Copy</button>
+    <button onclick="ekstrak('${esc(f.nama)}')">▣&nbsp; Unarchive</button>
+    <button onclick="downloadFile('${esc(f.nama)}')">⭳&nbsp; Download</button>
+    <button onclick="hapusFile('${esc(f.nama)}')">🗑&nbsp; Delete</button></span></span></td></tr>`).join('')+'</table>'
+  :'Belum ada file. Upload file atau zip dulu.';cekBulk()}catch(e){toast(e.message)}}
+
+function terpilih(){return [...document.querySelectorAll('.fileCheck:checked')].map(x=>x.value)}
+function cekBulk(){const n=terpilih().length,bar=$('bulkBar');if(!bar)return;
+ bar.style.display=n?'flex':'none';$('bulkJml').textContent=n+' terpilih';
+ const semua=document.querySelectorAll('.fileCheck'),ps=$('pilihSemua');
+ if(ps){ps.checked=semua.length>0&&n===semua.length;
+  ps.indeterminate=n>0&&n<semua.length}}
+function toggleSemua(el){document.querySelectorAll('.fileCheck')
+ .forEach(x=>x.checked=el.checked);cekBulk()}
+function batalPilih(){document.querySelectorAll('.fileCheck')
+ .forEach(x=>x.checked=false);cekBulk()}
+async function bulkDelete(){const names=terpilih();if(!names.length)return;
+ if(!confirm('Delete '+names.length+' item terpilih?\n'+names.join('\n')))return;
+ try{const d=await api(`/api/panels/${cur.id}/bulk-delete`,
+  {method:'POST',body:JSON.stringify({names})});
+  toast('Terhapus '+d.jumlah+' item');muatFiles()}catch(e){toast(e.message)}}
+async function bulkDownload(){const names=terpilih();if(!names.length)return;
+ try{const r=await fetch(`/api/panels/${cur.id}/bulk-download`,
+  {method:'POST',headers:{'content-type':'application/json',
+   'x-admin-key':KEY,'x-panel-token':TOKEN},body:JSON.stringify({names})});
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||('HTTP '+r.status))}
+  const blob=await r.blob();const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='rayliziie-files.zip';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('Download ZIP: '+names.length+' item')}catch(e){toast(e.message)}}
+async function bulkPindah(aksi){const names=terpilih();if(!names.length)return;
+ const label=aksi==='bulk-copy'?'Copy':'Move';
+ const ke=prompt(label+' '+names.length+' item ke folder tujuan (kosongkan / isi / untuk folder utama container):','/');
+ if(ke===null)return;
+ try{const d=await api(`/api/panels/${cur.id}/${aksi}`,
+  {method:'POST',body:JSON.stringify({names,tujuanFolder:ke})});
+  toast(label+' selesai: '+d.jumlah+' item'+(d.dilewati?' ('+d.dilewati+' dilewati)':''));
+  muatFiles()}catch(e){toast(e.message)}}
+function menuFile(i){const e=$('mf'+i);const on=e.style.display!=='none';
+ document.querySelectorAll('.menuBox').forEach(x=>x.style.display='none');
+ e.style.display=on?'none':'block'}
+async function buatFolder(){const n=prompt('Nama folder baru:');if(!n)return;
+ try{await api(`/api/panels/${cur.id}/mkdir`,{method:'POST',body:JSON.stringify({nama:n})});
+ toast('Folder dibuat');muatFiles()}catch(e){toast(e.message)}}
+async function buatFile(){const n=prompt('Nama file baru:');if(!n)return;
+ try{await api(`/api/panels/${cur.id}/newfile`,{method:'POST',body:JSON.stringify({nama:n,isi:''})});
+ toast('File dibuat');muatFiles()}catch(e){toast(e.message)}}
+async function renameFile(n){const ke=prompt('Nama baru untuk '+n+':',n);if(!ke||ke===n)return;
+ try{await api(`/api/panels/${cur.id}/rename`,{method:'POST',body:JSON.stringify({dari:n,ke})});
+ toast('Rename selesai');muatFiles()}catch(e){toast(e.message)}}
+async function moveFile(n){const ke=prompt('Move '+n+' ke folder tujuan (kosongkan / isi / untuk folder utama container):','/');if(ke===null)return;
+ try{await api(`/api/panels/${cur.id}/move`,{method:'POST',body:JSON.stringify({dari:n,tujuanFolder:ke})});
+ toast('Move selesai');muatFiles()}catch(e){toast(e.message)}}
+async function permFile(n,mode){const m=prompt('Permissions oktal untuk '+n+' (mis. 755 folder / 644 file):',mode||'644');if(!m)return;
+ try{const d=await api(`/api/panels/${cur.id}/permissions`,{method:'POST',body:JSON.stringify({nama:n,mode:m})});
+ toast('Permissions '+n+' sekarang '+d.mode);muatFiles()}catch(e){toast(e.message)}}
+async function copyFile(n){const ke=prompt('Copy '+n+' menjadi:',n.replace(/(\.[^./]+)?$/,'-copy$1'));if(!ke||ke===n)return;
+ try{await api(`/api/panels/${cur.id}/copy`,{method:'POST',body:JSON.stringify({dari:n,ke})});
+ toast('Copy selesai');muatFiles()}catch(e){toast(e.message)}}
+async function downloadFile(n){try{const r=await fetch(`/api/panels/${cur.id}/download?name=${encodeURIComponent(n)}`,
+ {headers:{'x-admin-key':KEY,'x-panel-token':TOKEN}});
+ if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||('HTTP '+r.status))}
+ const blob=await r.blob();const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download=(r.headers.get('content-disposition')||'').match(/filename="([^"]+)"/)?.[1]||n.split('/').pop();
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Download: '+a.download)}catch(e){toast(e.message)}}
+async function upload(){const f=$('up').files[0];if(!f)return;
+ try{const r=await fetch(`/api/panels/${cur.id}/upload?name=${encodeURIComponent(f.name)}`,
+  {method:'POST',headers:{'x-admin-key':KEY,'x-panel-token':TOKEN},body:f});
+  const d=await r.json();if(!r.ok)throw new Error(d.error);
+  toast('Upload selesai: '+f.name);muatFiles()}catch(e){toast(e.message)}}
+async function ekstrak(n){try{const d=await api(`/api/panels/${cur.id}/extract`,
+ {method:'POST',body:JSON.stringify({nama:n})});
+ toast('Unarchive selesai: '+d.jumlah+' entri');muatFiles()}catch(e){toast(e.message)}}
+async function hapusFile(n){if(!confirm('Delete '+n+'?'))return;
+ try{await api(`/api/panels/${cur.id}/file?name=${encodeURIComponent(n)}`,{method:'DELETE'});
+ muatFiles()}catch(e){toast(e.message)}}
+function tabNetwork(){const u=cur.usage||{};
+ $('tabBody').innerHTML=`<div class="card"><h3>Network</h3>
+ <p>Address: <b>${esc(u.alamat||('port '+cur.port))}</b></p>
+ <p>Inbound: <b>${fmtB(u.netRx)}</b> (${fmtB(u.netRxRate)}/s) ·
+ Outbound: <b>${fmtB(u.netTx)}</b> (${fmtB(u.netTxRate)}/s)</p>
+ <p class="muted">Port panel ${cur.port} menerima variabel PORT=${cur.port}.
+ Alamat publik boxd melayani panel utama di https://rayliziie.boxd.sh;
+ port panel lain jalan di dalam mesin yang sama.</p></div>`}
+function tabStartup(){$('tabBody').innerHTML=`<div class="card"><h3>Startup</h3>
+ <label>Startup command</label><input id="sCmd" value="${esc(cur.startup)}">
+ <p class="muted">Contoh: node index.js · python3 app.py · npm start.
+ Batas RAM ${fmtMB(cur.ramMB)} dan CPU ${cur.cpu} vCPU diterapkan saat start.</p>
+ <button class="btn" onclick="simpan({startup:$('sCmd').value})">Simpan Startup</button></div>`}
+function tabSettings(){if(PERAN!=='admin'){$('tabBody').innerHTML=
+ '<div class="card">Spek panel (RAM/CPU/disk) diatur admin. Kamu bisa start/stop, konsol, files, databases, schedules, dan startup command.</div>';return}
+ if(cur.utama){$('tabBody').innerHTML=
+ '<div class="card">Spek panel utama mengikuti mesin boxd: 8 vCPU, RAM 32 GiB, disk 100 GiB.</div>';return}
+ $('tabBody').innerHTML=`<div class="card" style="max-width:640px"><h3>Settings / Custom Spek</h3>
+ <label>Nama</label><input id="eNama" value="${esc(cur.nama)}">
+ <label>RAM (MB) — custom 128 s.d. 32768</label><input id="eRam" type="number" value="${cur.ramMB}">
+ <label>CPU (vCPU)</label><input id="eCpu" type="number" step="0.1" value="${cur.cpu}">
+ <label>Disk (MB)</label><input id="eDisk" type="number" value="${cur.diskMB}">
+ <label>Port</label><input id="ePort" type="number" value="${cur.port}">
+ <p><button class="btn" onclick="simpan({nama:$('eNama').value,ramMB:+$('eRam').value,cpu:+$('eCpu').value,diskMB:+$('eDisk').value,port:+$('ePort').value})">Simpan</button>
+ <button class="btnR" onclick="hapusPanel()">Hapus Panel</button></p></div>`}
+async function simpan(b){if(cur.utama)return toast('Panel utama tidak diubah dari sini');
+ try{const d=await api(`/api/panels/${cur.id}`,{method:'PUT',body:JSON.stringify(b)});
+ cur=d.panel;toast('Tersimpan');await muat();
+ cur=panels.find(p=>p.id===cur.id);gambarDetail()}catch(e){toast(e.message)}}
+async function hapusPanel(){if(!confirm('Hapus panel '+cur.nama+' beserta file-nya?'))return;
+ try{await api(`/api/panels/${cur.id}`,{method:'DELETE'});
+ toast('Panel dihapus');tampil('dash')}catch(e){toast(e.message)}}
+async function tabExtras(jenis){const judul=jenis==='databases'?'Databases':'Schedules';
+ $('tabBody').innerHTML=`<div class="card"><h3>${judul}</h3><div id="exList">memuat…</div>
+ ${jenis==='databases'?`<label>Nama database</label><input id="dbNama" placeholder="mis. botdb">
+  <label>Jenis</label><select id="dbJenis"><option>mysql</option><option>postgresql</option>
+  <option>sqlite</option><option>mongodb</option></select>
+  <p class="muted">Catatan database panel ini. Server database belum dipasang di mesin ini.</p>
+  <button class="btn" onclick="tambahExtra('databases')">Buat Database</button>`
+ :`<label>Nama jadwal</label><input id="scNama" value="Restart harian">
+  <label>Jam (HH:MM waktu server)</label><input id="scJam" type="time" value="03:00">
+  <label>Aksi</label><select id="scAksi"><option>restart</option><option>start</option><option>stop</option></select>
+  <p><button class="btn" onclick="tambahExtra('schedules')">Buat Jadwal</button></p>`}
+ </div>`;
+ muatExtras(jenis)}
+async function muatExtras(jenis){try{const d=await api(`/api/panels/${cur.id}/${jenis}`);
+ $('exList').innerHTML=d.items.length?'<table>'+d.items.map(x=>`<tr>
+  <td><b>${esc(x.nama)}</b><div class="muted">${jenis==='databases'
+   ?esc(x.jenis)+' · '+esc(x.host)+':'+x.port+' · user '+esc(x.username)
+   :esc(x.jam)+' · '+esc(x.aksi)+(x.aktif?' · aktif':' · mati')}</div></td>
+  <td style="text-align:right"><button class="btnR"
+   onclick="hapusExtra('${jenis}','${x.id}')">Hapus</button></td></tr>`).join('')+'</table>'
+  :'<p class="muted">Belum ada.</p>'}catch(e){toast(e.message)}}
+async function tambahExtra(jenis){try{const body=jenis==='databases'
+ ?{nama:$('dbNama').value,jenis:$('dbJenis').value}
+ :{nama:$('scNama').value,jam:$('scJam').value,aksi:$('scAksi').value,aktif:true};
+ await api(`/api/panels/${cur.id}/${jenis}`,{method:'POST',body:JSON.stringify(body)});
+ toast('Dibuat');muatExtras(jenis)}catch(e){toast(e.message)}}
+async function hapusExtra(jenis,id){if(!confirm('Hapus item ini?'))return;
+ try{await api(`/api/panels/${cur.id}/${jenis}?id=${id}`,{method:'DELETE'});
+ muatExtras(jenis)}catch(e){toast(e.message)}}
+function gambarAkun(){const tabs=[['account','👤 Account'],['theme','🖼 Theme'],
+ ['api','🔑 API Credentials'],['ssh','🔒 SSH Keys']];
+ $('akunTabs').innerHTML=tabs.map(([k,n])=>
+  `<button class="tab ${akunTab===k?'on':''}" onclick="akunTab='${k}';gambarAkun()">${n}</button>`).join('');
+ ({account:akunAccount,theme:akunTheme,api:()=>akunKeys('api-keys'),
+   ssh:()=>akunKeys('ssh-keys')}[akunTab])()}
+function akunAccount(){$('akunBody').innerHTML=`<div class="card" style="max-width:640px">
+ <h3>Update Password</h3>
+ <label>CURRENT PASSWORD</label><input id="pwLama" type="password">
+ <label>NEW PASSWORD</label><input id="pwBaru" type="password">
+ <p class="muted">Kata sandi baru minimal 6 karakter.</p>
+ <label>CONFIRM NEW PASSWORD</label><input id="pwBaru2" type="password">
+ <p><button class="btn" onclick="gantiPw()">Update Password</button></p></div>`}
+async function gantiPw(){if($('pwBaru').value!==$('pwBaru2').value)
+  return toast('Kata sandi baru tidak sama');
+ try{const d=await api('/api/panels/account/password',{method:'POST',
+  body:JSON.stringify({lama:$('pwLama').value,baru:$('pwBaru').value})});
+  toast(d.pesan)}catch(e){toast(e.message)}}
+let themeNow=null;
+async function muatTheme(){try{const d=await api('/api/panels/theme');
+ themeNow=d.theme;terapkanTheme()}catch(e){}}
+function terapkanTheme(){const t=themeNow||{};
+ $('bg').style.backgroundImage=t.bg?`url(${t.bg})`:'';
+ $('bg').style.backgroundSize=t.size||'cover';
+ $('bg').style.backgroundPosition=t.position||'center';
+ $('bg').style.filter=`blur(${t.blur??2}px)`;
+ $('bgOverlay').style.background=`rgba(10,16,24,${(t.opacity??55)/100})`}
+function akunTheme(){const t=themeNow||{};
+ $('akunBody').innerHTML=`<div class="card" style="max-width:640px">
+ <h3>Background Theme</h3>
+ <label>BACKGROUND IMAGE</label><input type="file" id="thFile" accept="image/png,image/jpeg,image/webp,image/gif">
+ <p class="muted">JPG, PNG, WEBP, atau GIF maks 5 MB. Tersimpan untuk akunmu.</p>
+ <label>OVERLAY OPACITY <b id="thOpLbl">${t.opacity??55}%</b></label>
+ <input type="range" id="thOp" min="0" max="100" value="${t.opacity??55}"
+  oninput="thOpLbl.textContent=this.value+'%'">
+ <label>BACKGROUND BLUR <b id="thBlLbl">${t.blur??2}px</b></label>
+ <input type="range" id="thBl" min="0" max="20" value="${t.blur??2}"
+  oninput="thBlLbl.textContent=this.value+'px'">
+ <label>IMAGE SIZE</label><select id="thSize">
+  ${['cover','contain','auto'].map(x=>`<option ${t.size===x?'selected':''}>${x}</option>`).join('')}</select>
+ <label>IMAGE POSITION</label><select id="thPos">
+  ${['center','top','bottom'].map(x=>`<option ${t.position===x?'selected':''}>${x}</option>`).join('')}</select>
+ <p><button class="btn" onclick="simpanTheme()">Save</button>
+ <button class="btnR" onclick="resetTheme()">Reset</button></p></div>`}
+async function simpanTheme(){const f=$('thFile').files[0];
+ const kirim=async(bg)=>{try{const d=await api('/api/panels/theme',{method:'PUT',
+  body:JSON.stringify({bg,opacity:+$('thOp').value,blur:+$('thBl').value,
+  size:$('thSize').value,position:$('thPos').value})});
+  themeNow=d.theme;terapkanTheme();toast('Theme disimpan')}catch(e){toast(e.message)}};
+ if(!f)return kirim((themeNow||{}).bg||'');
+ if(f.size>5*1048576)return toast('Gambar maks 5 MB');
+ const r=new FileReader();r.onload=()=>kirim(r.result);r.readAsDataURL(f)}
+async function resetTheme(){try{await api('/api/panels/theme',{method:'DELETE'});
+ themeNow=null;terapkanTheme();toast('Theme direset');gambarAkun()}catch(e){toast(e.message)}}
+function panelAkun(){return cur||panels[0]}
+async function akunKeys(jenis){const p=panelAkun();
+ if(!p){$('akunBody').innerHTML='<div class="card">Belum ada panel.</div>';return}
+ const judul=jenis==='api-keys'?'API Credentials':'SSH Keys';
+ $('akunBody').innerHTML=`<div class="card"><h3>${judul}</h3>
+ <p class="muted">Untuk panel <b>${esc(p.nama)}</b>. Buka panel lain dulu bila mau ganti panel.</p>
+ <div id="keyList">memuat…</div>
+ <label>Nama</label><input id="keyNama" placeholder="mis. laptop saya">
+ ${jenis==='ssh-keys'?'<label>Kunci publik SSH</label><textarea id="keyIsi" rows="3" placeholder="ssh-ed25519 AAAA..."></textarea>':''}
+ <p><button class="btn" onclick="tambahKey('${jenis}')">Buat ${judul}</button></p>
+ <p class="muted" id="keyBaru"></p></div>`;
+ muatKeys(jenis)}
+async function muatKeys(jenis){const p=panelAkun();
+ try{const d=await api(`/api/panels/${p.id}/${jenis}`);
+ $('keyList').innerHTML=d.items.length?'<table>'+d.items.map(x=>`<tr>
+  <td><b>${esc(x.nama)}</b><div class="muted">${esc(x.awalan||String(x.kunci||'').slice(0,60)+'…')}</div></td>
+  <td style="text-align:right"><button class="btnR"
+   onclick="hapusKey('${jenis}','${x.id}')">Hapus</button></td></tr>`).join('')+'</table>'
+  :'<p class="muted">Belum ada.</p>'}catch(e){toast(e.message)}}
+async function tambahKey(jenis){const p=panelAkun();
+ try{const body={nama:$('keyNama').value};
+  if(jenis==='ssh-keys')body.kunci=$('keyIsi').value;
+  const d=await api(`/api/panels/${p.id}/${jenis}`,
+   {method:'POST',body:JSON.stringify(body)});
+  if(d.token)$('keyBaru').innerHTML='Token baru (simpan sekarang, hanya tampil sekali):<br><b>'+esc(d.token)+'</b>';
+  toast('Dibuat');muatKeys(jenis)}catch(e){toast(e.message)}}
+async function hapusKey(jenis,id){if(!confirm('Hapus kunci ini?'))return;
+ const p=panelAkun();
+ try{await api(`/api/panels/${p.id}/${jenis}?id=${id}`,{method:'DELETE'});
+ muatKeys(jenis)}catch(e){toast(e.message)}}
+if(KEY||TOKEN){muat().then(()=>masukApp()).catch(()=>{})}
+$('ramLbl').textContent=fmtMB(1024);cekSetup();
+</script></body></html>

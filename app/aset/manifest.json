@@ -1,0 +1,26 @@
+{
+  "app": "Rayliziie",
+  "version": "9.4.3",
+  "aset": {
+    "kantor.html": {
+      "byte": 1271180,
+      "sha256": "a448ac8f2f09ae50591d9bc6d94fed28a43755e0b2fea841d242e4954423ca0a"
+    },
+    "kartu-tema.json": {
+      "byte": 416,
+      "sha256": "d171a8158e0b10cdd6f0f55d973bcd3ef26466247536d6aacf87545d69480bee"
+    },
+    "musik.json": {
+      "byte": 248,
+      "sha256": "a8f5ecb6866db27d65486063ea757ff4311267568fe83ef784b2bb3816671cc6"
+    },
+    "skill-katalog.json": {
+      "byte": 382,
+      "sha256": "ff7ef6522e267f237f17a3650ece6fe4675241dbe47d55597a72159e6932818a"
+    },
+    "panel.html": {
+      "byte": 41714,
+      "sha256": "ca9c5e61bbc21eaad3085dde7abb61f674e3cec06585d55749510a50d2ee6cf7"
+    }
+  }
+}

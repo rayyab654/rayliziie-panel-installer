@@ -1,0 +1,24 @@
+{
+  "app": "Rayliziie",
+  "version": "4.6.73",
+  "jenis": "kartu-tema",
+  "catatan": "Data statis model kartu & tema; gambar wajah/KTP Owner tetap di HP, tidak di server.",
+  "tema": [
+    "Pastel Lembut",
+    "Klasik",
+    "Mint",
+    "Lavender",
+    "Peach",
+    "Langit"
+  ],
+  "kartu": [
+    "KTP Republik Rayliziie",
+    "SIM",
+    "Paspor",
+    "Visa",
+    "Master",
+    "Debit",
+    "Kredit",
+    "BPJS"
+  ]
+}

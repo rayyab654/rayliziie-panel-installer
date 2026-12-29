@@ -1,0 +1,13 @@
+{
+  "app": "Rayliziie",
+  "version": "4.6.73",
+  "jenis": "musik",
+  "catatan": "Daftar sumber musik TV statis; file lagu Owner tetap di HP/SD.",
+  "sumber": [
+    "SoundCloud",
+    "YouTube",
+    "Radio",
+    "Stream",
+    "Lagu lokal HP/SD"
+  ]
+}
