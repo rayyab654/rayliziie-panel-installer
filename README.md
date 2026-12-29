@@ -32,6 +32,10 @@ Lalu buka `http://IP-VPS:3000/panel` dan buat akun admin.
 
 Port lain: `sudo bash install.sh --port=8080`
 
+Wizard-nya berwarna gradien dengan menu pill (panah ↑↓ / angka 1-3 lalu
+Enter). Lihat tampilannya saja tanpa memasang: `bash install.sh --demo`.
+Warna mati otomatis bila `NO_COLOR=1` atau bukan terminal.
+
 ## Cara hapus
 
 ```bash
