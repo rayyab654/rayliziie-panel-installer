@@ -1,0 +1,1 @@
+{"description":"Layanan kecil Rayliziie: health, antrean tugas agent, sinyal VC","engines":{"node":">=18"},"main":"index.js","name":"rayliziie-server","scripts":{"start":"node index.js"},"version":"1.0.0"}
